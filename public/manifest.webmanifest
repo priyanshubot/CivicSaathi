@@ -1,0 +1,22 @@
+{
+  "name": "CivicSaathi — Citizen Guidance Platform for Indian Public Services",
+  "short_name": "CivicSaathi",
+  "description": "CivicSaathi — Citizen Guidance Platform for Indian Public Services. Demystifying government service procedures, verifying document readiness, and eliminating counter friction.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0b1528",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
