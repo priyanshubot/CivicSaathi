@@ -1,27 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { SERVICES_DATA } from '../data/services';
+import { POPULAR_SERVICE_HUBS, PopularServiceHub } from '../data/popularServices';
 import { ServiceCard } from '../components/ServiceCard';
+import { ServiceActionModal } from '../components/ServiceActionModal';
 import { CivicAlerts } from '../components/CivicAlerts';
 import { NearbySevaKendras } from '../components/NearbySevaKendras';
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/LanguageContext';
 
-const POPULAR_SERVICE_IDS = [
-  'aadhaar-enrolment',
-  'aadhaar-update',
-  'passport-application',
-];
-
 export const Home: React.FC = () => {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const [selectedHub, setSelectedHub] = useState<PopularServiceHub | null>(null);
   const getStartedRoute = user ? '/profile' : '/login';
-
-  const popularServices = POPULAR_SERVICE_IDS.map((id) =>
-    SERVICES_DATA.find((s) => s.id === id)
-  ).filter((s): s is NonNullable<typeof s> => Boolean(s));
 
   return (
     <div className="space-y-12">
@@ -35,8 +27,6 @@ export const Home: React.FC = () => {
         />
 
         {/* Soft Multi-Stop Gradient Overlays ensuring text readability */}
-        {/* Light mode: soft white wash on left so typography pops while 3D citizen and documents shine through on right */}
-        {/* Dark mode: deep AMOLED pitch-black blend */}
         <div
           className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-transparent sm:from-white/95 sm:via-white/70 sm:to-transparent dark:from-black dark:via-black/90 dark:to-black/40 pointer-events-none"
           aria-hidden="true"
@@ -74,9 +64,9 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Popular Services */}
+      {/* 3. Popular Services — 5 Core Citizen Services */}
       <section className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               {t('services.popularTitle')}
@@ -87,16 +77,22 @@ export const Home: React.FC = () => {
           </div>
           <Link
             to="/services"
-            className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline flex items-center gap-1"
+            className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline flex items-center gap-1 shrink-0"
           >
             <span>{t('services.allServicesLink')}</span>
             <ArrowRight className="w-3.5 h-3.5 rtl-flip" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {popularServices.map((service) => (
-            <ServiceCard key={service.id} service={service} compact />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          {POPULAR_SERVICE_HUBS.map((hub) => (
+            <ServiceCard
+              key={hub.id}
+              service={hub}
+              compact
+              optionChips={hub.options.map((opt) => opt.label)}
+              onSelect={() => setSelectedHub(hub)}
+            />
           ))}
         </div>
       </section>
@@ -108,6 +104,12 @@ export const Home: React.FC = () => {
 
       {/* 5. Nearby Seva Kendras Map Section */}
       <NearbySevaKendras />
+
+      {/* Choice Dialog for the 5 Core Services */}
+      <ServiceActionModal
+        hub={selectedHub}
+        onClose={() => setSelectedHub(null)}
+      />
     </div>
   );
 };

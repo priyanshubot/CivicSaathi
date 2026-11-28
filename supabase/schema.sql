@@ -16,14 +16,17 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view own profile" ON public.profiles;
 CREATE POLICY "Users can view own profile"
   ON public.profiles FOR SELECT
   USING (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
 CREATE POLICY "Users can insert own profile"
   ON public.profiles FOR INSERT
   WITH CHECK (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
 CREATE POLICY "Users can update own profile"
   ON public.profiles FOR UPDATE
   USING (auth.uid() = id)
@@ -51,19 +54,23 @@ CREATE INDEX IF NOT EXISTS idx_documents_user_id ON public.documents(user_id);
 
 ALTER TABLE public.documents ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view own documents" ON public.documents;
 CREATE POLICY "Users can view own documents"
   ON public.documents FOR SELECT
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own documents" ON public.documents;
 CREATE POLICY "Users can insert own documents"
   ON public.documents FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own documents" ON public.documents;
 CREATE POLICY "Users can update own documents"
   ON public.documents FOR UPDATE
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own documents" ON public.documents;
 CREATE POLICY "Users can delete own documents"
   ON public.documents FOR DELETE
   USING (auth.uid() = user_id);
@@ -86,19 +93,23 @@ CREATE INDEX IF NOT EXISTS idx_applications_user_id ON public.applications(user_
 
 ALTER TABLE public.applications ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view own applications" ON public.applications;
 CREATE POLICY "Users can view own applications"
   ON public.applications FOR SELECT
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own applications" ON public.applications;
 CREATE POLICY "Users can insert own applications"
   ON public.applications FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own applications" ON public.applications;
 CREATE POLICY "Users can update own applications"
   ON public.applications FOR UPDATE
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own applications" ON public.applications;
 CREATE POLICY "Users can delete own applications"
   ON public.applications FOR DELETE
   USING (auth.uid() = user_id);
@@ -120,19 +131,23 @@ CREATE INDEX IF NOT EXISTS idx_personal_reminders_date ON public.personal_remind
 
 ALTER TABLE public.personal_reminders ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view own reminders" ON public.personal_reminders;
 CREATE POLICY "Users can view own reminders"
   ON public.personal_reminders FOR SELECT
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own reminders" ON public.personal_reminders;
 CREATE POLICY "Users can insert own reminders"
   ON public.personal_reminders FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own reminders" ON public.personal_reminders;
 CREATE POLICY "Users can update own reminders"
   ON public.personal_reminders FOR UPDATE
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own reminders" ON public.personal_reminders;
 CREATE POLICY "Users can delete own reminders"
   ON public.personal_reminders FOR DELETE
   USING (auth.uid() = user_id);
@@ -144,6 +159,7 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Storage policies for user-isolated access
 -- Path pattern: {user_id}/{document_id}/{filename}
+DROP POLICY IF EXISTS "Users can upload their own documents to storage" ON storage.objects;
 CREATE POLICY "Users can upload their own documents to storage"
   ON storage.objects FOR INSERT
   TO authenticated
@@ -152,6 +168,7 @@ CREATE POLICY "Users can upload their own documents to storage"
     (storage.foldername(name))[1] = auth.uid()::text
   );
 
+DROP POLICY IF EXISTS "Users can read their own documents from storage" ON storage.objects;
 CREATE POLICY "Users can read their own documents from storage"
   ON storage.objects FOR SELECT
   TO authenticated
@@ -160,6 +177,7 @@ CREATE POLICY "Users can read their own documents from storage"
     (storage.foldername(name))[1] = auth.uid()::text
   );
 
+DROP POLICY IF EXISTS "Users can update their own documents in storage" ON storage.objects;
 CREATE POLICY "Users can update their own documents in storage"
   ON storage.objects FOR UPDATE
   TO authenticated
@@ -168,6 +186,7 @@ CREATE POLICY "Users can update their own documents in storage"
     (storage.foldername(name))[1] = auth.uid()::text
   );
 
+DROP POLICY IF EXISTS "Users can delete their own documents from storage" ON storage.objects;
 CREATE POLICY "Users can delete their own documents from storage"
   ON storage.objects FOR DELETE
   TO authenticated
@@ -222,19 +241,23 @@ CREATE INDEX IF NOT EXISTS idx_family_members_management_id ON public.family_mem
 
 ALTER TABLE public.family_members ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view own family members" ON public.family_members;
 CREATE POLICY "Users can view own family members"
   ON public.family_members FOR SELECT
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own family members" ON public.family_members;
 CREATE POLICY "Users can insert own family members"
   ON public.family_members FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own family members" ON public.family_members;
 CREATE POLICY "Users can update own family members"
   ON public.family_members FOR UPDATE
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own family members" ON public.family_members;
 CREATE POLICY "Users can delete own family members"
   ON public.family_members FOR DELETE
   USING (auth.uid() = user_id);
@@ -272,19 +295,23 @@ CREATE INDEX IF NOT EXISTS idx_family_documents_member_id ON public.family_docum
 
 ALTER TABLE public.family_documents ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view own family documents" ON public.family_documents;
 CREATE POLICY "Users can view own family documents"
   ON public.family_documents FOR SELECT
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own family documents" ON public.family_documents;
 CREATE POLICY "Users can insert own family documents"
   ON public.family_documents FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own family documents" ON public.family_documents;
 CREATE POLICY "Users can update own family documents"
   ON public.family_documents FOR UPDATE
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own family documents" ON public.family_documents;
 CREATE POLICY "Users can delete own family documents"
   ON public.family_documents FOR DELETE
   USING (auth.uid() = user_id);

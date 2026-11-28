@@ -35,13 +35,17 @@ const NEW_APPLICATION_IDS = new Set([
   'cg-pension-igndps',
   'dl-learners',
   'dl-permanent',
+  'pan-new',
+  'voter-id-new',
 ]);
 
 const UPDATION_CORRECTION_IDS = new Set([
   'aadhaar-update',
+  'passport-renewal',
   'dl-renewal',
   'dl-duplicate',
   'pan-correction',
+  'voter-id-update',
 ]);
 
 const matchServiceCategory = (service: Service, category: string): boolean => {

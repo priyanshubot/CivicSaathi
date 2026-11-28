@@ -115,10 +115,10 @@ export const SERVICES_DATA: Service[] = [
     conditionalNotice: 'Address updates can be performed online with mobile OTP. Name, DoB, and Biometric updates require in-person verification at an Aadhaar Seva Kendra.',
     hasConditionalDocs: true,
     eligibilitySummary: [
-      'Existing Aadhaar number holders needing changes in demographic details (name, address, DoB, gender) or biometrics (photo, fingerprints, iris).',
-      'Name changes: Allowed up to 2 times in lifetime.',
-      'Date of Birth update: Allowed only once in lifetime with valid birth proof.',
-      'Gender update: Allowed only once in lifetime.'
+      'Existing Aadhaar number holders needing updates to Address, Mobile number, Biometrics, or other demographic details (Name, Date of Birth, Gender, Email).',
+      'Address update: Can be completed online via myAadhaar portal with OTP if mobile is already linked, or in-person at an Aadhaar Seva Kendra.',
+      'Mobile number & Biometric updates (photograph, fingerprints, iris): Require an in-person Aadhaar Seva Kendra visit; no supporting document is needed for mobile linking.',
+      'Demographic limits: Name can be updated up to 2 times, Date of Birth once (with valid birth proof), and Gender once in a lifetime.'
     ],
     requiredDocuments: [
       {
@@ -262,6 +262,87 @@ export const SERVICES_DATA: Service[] = [
       'Tatkaal scheme requires additional annexures and higher fees; check the official Tatkaal advisor if urgent.'
     ],
     disclaimer: 'Based on the official Ministry of External Affairs Passport Seva guide. Official rules at passportindia.gov.in govern all granting decisions.'
+  },
+
+  {
+    id: 'passport-renewal',
+    name: 'Passport Renewal / Re-issue',
+    category: 'Travel & Immigration',
+    description: 'Re-issue an expiring, expired, full-pages, damaged, or lost Indian passport or update personal details.',
+    fee: '₹1,500 (Normal 36 pages) / ₹3,500 (Tatkaal)',
+    processingTime: '10 - 25 working days',
+    shortDescription: 'Re-issue an expiring, full, damaged, or updated Indian passport.',
+    conciseFee: '₹1,500 - ₹3,500',
+    conciseProcessingTime: '10 - 25 days',
+    isPopular: true,
+    officialPortalUrl: 'https://www.passportindia.gov.in',
+    officialPortalName: 'Passport Seva Portal',
+    officeAssistanceInfo: 'Passport Seva Kendra (PSK) or Post Office Passport Seva Kendra (POPSK) under your Regional Passport Office (RPO).',
+    conditionalNotice: 'Police verification may be waived or conducted post-issuance for straightforward renewals without address/personal detail changes. Lost or damaged booklets require additional annexures or a police lost report.',
+    hasConditionalDocs: true,
+    eligibilitySummary: [
+      'Existing Indian passport holders whose booklet is expiring within 1 year, already expired, or out of blank visa pages.',
+      'Passport holders seeking re-issue due to change in address, appearance, spouse name, or damaged/lost booklet.',
+      'Must surrender the original old passport (unless applying for re-issue of a lost/stolen passport).'
+    ],
+    requiredDocuments: [
+      {
+        id: 'doc-pass-reissue-old',
+        name: 'Original Old Passport (with self-attested copies)',
+        category: 'existing',
+        required: true,
+        description: 'Existing passport booklet along with self-attested copies of the first two and last two pages, including ECR/Non-ECR page.',
+        acceptedExamples: ['Original Indian Passport booklet', 'Self-attested copies of front, back, and observation pages']
+      },
+      {
+        id: 'doc-pass-reissue-address',
+        name: 'Proof of Present Address (if changed)',
+        category: 'address',
+        required: false,
+        isConditional: true,
+        conditionNote: 'Mandatory if your current residential address differs from the address printed in your existing passport.',
+        description: 'Valid current address proof accepted by Passport Seva.',
+        acceptedExamples: ['Aadhaar Card', 'Voter ID', 'Electricity / Water Bill (<3 months)', 'Bank Photo Passbook', 'Registered Rent Agreement']
+      },
+      {
+        id: 'doc-pass-reissue-change',
+        name: 'Supporting Proof for Detail Change / Lost Report',
+        category: 'certificate',
+        required: false,
+        isConditional: true,
+        conditionNote: 'Required only when updating spouse name, correcting personal particulars, or replacing a lost/damaged passport.',
+        description: 'Marriage certificate, Annexure-F (lost/damaged), or police lost report acknowledgement.',
+        acceptedExamples: ['Marriage Certificate', 'Police Lost Report / FIR (for lost passport)', 'Annexure-F affidavit']
+      },
+      {
+        id: 'doc-pass-reissue-receipt',
+        name: 'Appointment Confirmation Receipt (ARN)',
+        category: 'form',
+        required: true,
+        description: 'Printed appointment confirmation slip generated after fee payment on Passport Seva.',
+        acceptedExamples: ['Online ARN appointment receipt from passportindia.gov.in']
+      }
+    ],
+    steps: [
+      'Log in to Passport Seva and choose "Apply for Fresh Passport / Re-issue of Passport"',
+      'Select "Re-issue of Passport" and specify the reason (Validity Expired, Pages Exhausted, Change in Particulars, Damaged/Lost)',
+      'Pay the statutory fee online and schedule a PSK/POPSK appointment slot',
+      'Carry original old passport, self-attested copies, and supporting change proofs to PSK',
+      'Complete biometric capture and counter verification (A, B, C)',
+      'Track file number online and receive renewed passport via Speed Post'
+    ],
+    stepDetails: [
+      { step: 1, title: 'Select Re-issue', description: 'Log in at passportindia.gov.in and select Re-issue of Passport with the appropriate reason.' },
+      { step: 2, title: 'Verify Particulars', description: 'Enter existing passport number, issue/expiry dates, and any updated address or spouse details.' },
+      { step: 3, title: 'Pay & Book Slot', description: 'Pay ₹1,500 (Normal) or ₹3,500 (Tatkaal) and book your nearest PSK/POPSK appointment.' },
+      { step: 4, title: 'PSK Verification', description: 'Present your original existing passport and required supporting proofs at Counters A, B, and C.' },
+      { step: 5, title: 'Dispatch & Delivery', description: 'Old passport is cancelled and returned; new passport is dispatched via India Post Speed Post.' }
+    ],
+    importantNotes: [
+      'You can apply for passport renewal up to 1 year before the printed expiry date.',
+      'Your cancelled old passport is returned to you so existing valid visas remain usable alongside the new booklet.'
+    ],
+    disclaimer: 'Based on official Ministry of External Affairs Passport Seva re-issue guidelines.'
   },
 
   // ==========================================
@@ -1194,8 +1275,76 @@ export const SERVICES_DATA: Service[] = [
   },
 
   // ==========================================
-  // G. TAXATION - PAN CARD CORRECTION (PRESERVED)
+  // G. TAXATION - PAN CARD SERVICES
   // ==========================================
+  {
+    id: 'pan-new',
+    name: 'New PAN Card Application (Form 49A)',
+    category: 'Taxation',
+    description: 'Apply for a fresh 10-digit alphanumeric Permanent Account Number via Aadhaar paperless e-KYC or document upload.',
+    fee: '₹107 (Physical card) / ₹72 (e-PAN only)',
+    processingTime: '7 - 10 working days',
+    shortDescription: 'Apply for a new PAN card via Aadhaar e-KYC with instant e-PAN option.',
+    conciseFee: '₹72 - ₹107',
+    conciseProcessingTime: '7 - 10 days',
+    isPopular: true,
+    officialPortalUrl: 'https://www.onlineservices.nsdl.com',
+    officialPortalName: 'Protean e-Gov Portal',
+    officeAssistanceInfo: 'Online via Protean (NSDL) / UTIITSL portals using Aadhaar e-KYC, or at authorized TIN-FC / PAN facilitation centres.',
+    conditionalNotice: 'Paperless Aadhaar OTP e-KYC eliminates physical document couriering when your Aadhaar mobile number is active.',
+    hasConditionalDocs: false,
+    eligibilitySummary: [
+      'Every Indian citizen and resident earning taxable income or conducting banking/investment transactions above ₹50,000.',
+      'Students, salaried individuals, and adults opening bank accounts or filing Income Tax Returns.',
+      'Applicant must not already hold an active PAN under the Income Tax Act.'
+    ],
+    requiredDocuments: [
+      {
+        id: 'doc-pan-new-poi',
+        name: 'Proof of Identity (PoI)',
+        category: 'identity',
+        required: true,
+        description: 'Identity proof bearing correct applicant name and photograph.',
+        acceptedExamples: ['Aadhaar Card', 'Indian Passport', 'Voter ID', 'Driving Licence']
+      },
+      {
+        id: 'doc-pan-new-poa',
+        name: 'Proof of Address (PoA)',
+        category: 'address',
+        required: true,
+        description: 'Residential address proof for physical PAN card dispatch.',
+        acceptedExamples: ['Aadhaar Card', 'Electricity / Water Bill (<3 months)', 'Bank Passbook']
+      },
+      {
+        id: 'doc-pan-new-dob',
+        name: 'Proof of Date of Birth (DoB)',
+        category: 'age',
+        required: true,
+        description: 'Statutory birth certificate, Aadhaar Card, or matriculation marksheet.',
+        acceptedExamples: ['Aadhaar Card', 'Birth Certificate', '10th Marksheet']
+      }
+    ],
+    steps: [
+      'Select Form 49A (New Indian Citizen) on Protean (NSDL) or UTIITSL website',
+      'Fill demographic details and choose Aadhaar paperless e-KYC submission mode',
+      'Authenticate with Aadhaar OTP to pull photograph and demographic details digitally',
+      'Pay the statutory fee online using UPI, debit/credit card, or net banking',
+      'Download digitally signed e-PAN within 48 hours; physical card arrives in 7-10 days'
+    ],
+    stepDetails: [
+      { step: 1, title: 'Select Form 49A', description: 'Open Protean or UTIITSL portal and choose New PAN (Indian Citizen - Form 49A).' },
+      { step: 2, title: 'Enter Details', description: 'Fill applicant name, date of birth, parent name, and contact details matching Aadhaar.' },
+      { step: 3, title: 'Aadhaar e-KYC', description: 'Verify via Aadhaar OTP for paperless submission without couriering physical forms.' },
+      { step: 4, title: 'Pay Fee', description: 'Pay ₹107 for physical + e-PAN or ₹72 for e-PAN only.' },
+      { step: 5, title: 'Download & Delivery', description: 'Receive e-PAN via email and track physical card dispatch using your Acknowledgement Number.' }
+    ],
+    importantNotes: [
+      'Possessing more than one PAN is illegal under Section 272B of the Income Tax Act and invites a ₹10,000 fine.',
+      'Ensure your PAN is linked with Aadhaar to keep it active for banking and tax filings.'
+    ],
+    disclaimer: 'Based on Income Tax Department / Protean e-Gov guidelines.'
+  },
+
   {
     id: 'pan-correction',
     name: 'PAN Card Correction / Reprint',
@@ -1266,5 +1415,147 @@ export const SERVICES_DATA: Service[] = [
       'Check that name on identity proof matches the correction request exactly.'
     ],
     disclaimer: 'Based on Income Tax Department / Protean guidelines. Income Tax Department issues final PAN corrections.'
+  },
+
+  // ==========================================
+  // H. VOTER ID (EPIC) SERVICES
+  // ==========================================
+  {
+    id: 'voter-id-new',
+    name: 'New Voter ID Registration (Form 6)',
+    category: 'Identity',
+    description: 'Enrol in the electoral roll and obtain a new Voter Photo Identity Card (EPIC) via the Election Commission portal.',
+    fee: 'Free of charge (₹0)',
+    processingTime: '15 - 30 working days',
+    shortDescription: 'Register as a new voter (Form 6) and get your EPIC Voter ID card.',
+    conciseFee: 'Free',
+    conciseProcessingTime: '15 - 30 days',
+    isPopular: true,
+    officialPortalUrl: 'https://voters.eci.gov.in',
+    officialPortalName: 'ECI Voters’ Service Portal',
+    officeAssistanceInfo: 'Online via voters.eci.gov.in / Voter Helpline App, or through your local Booth Level Officer (BLO) / Electoral Registration Officer (ERO).',
+    conditionalNotice: 'Applicants aged 17+ may submit Form 6 in advance for upcoming qualifying dates; EPIC is issued upon attaining 18 years on the qualifying date.',
+    hasConditionalDocs: false,
+    eligibilitySummary: [
+      'Indian citizen aged 18 years or above on the qualifying date (1 Jan, 1 Apr, 1 Jul, or 1 Oct).',
+      'Ordinarily resident at the constituency address where registration is sought.',
+      'Not already registered in the electoral roll of any other constituency.'
+    ],
+    requiredDocuments: [
+      {
+        id: 'doc-voter-age',
+        name: 'Proof of Age / Date of Birth',
+        category: 'age',
+        required: true,
+        description: 'Document confirming applicant age (18+ years on qualifying date).',
+        acceptedExamples: ['Birth Certificate', 'Aadhaar Card', 'PAN Card', 'Driving Licence', 'Class 10th / 12th Certificate', 'Indian Passport']
+      },
+      {
+        id: 'doc-voter-address',
+        name: 'Proof of Ordinary Residence',
+        category: 'address',
+        required: true,
+        description: 'Document proving current residential address in the constituency.',
+        acceptedExamples: ['Aadhaar Card', 'Water / Electricity / Gas Bill (at least 1 year)', 'Bank / Post Office Passbook', 'Indian Passport', 'Registered Rent / Lease Deed']
+      },
+      {
+        id: 'doc-voter-photo',
+        name: 'Recent Passport Photograph',
+        category: 'photo',
+        required: true,
+        description: 'Clear front-facing color passport-size photograph for EPIC card printing.',
+        acceptedExamples: ['Recent color passport photograph (4.5cm x 3.5cm) on light background']
+      }
+    ],
+    steps: [
+      'Register or log in on voters.eci.gov.in using your mobile number',
+      'Select "New registration for general electors (Form 6)"',
+      'Fill personal, family member, and current constituency address details',
+      'Upload passport photograph, age proof, and ordinary residence proof',
+      'Submit form and save the Reference ID for Booth Level Officer (BLO) verification',
+      'Download digital e-EPIC once approved; physical PVC EPIC is delivered by post'
+    ],
+    stepDetails: [
+      { step: 1, title: 'Portal Login', description: 'Visit voters.eci.gov.in or open the Voter Helpline app and sign in with mobile OTP.' },
+      { step: 2, title: 'Fill Form 6', description: 'Choose Form 6 and enter State, District, Assembly Constituency, and personal particulars.' },
+      { step: 3, title: 'Upload Proofs', description: 'Upload a clear passport photo along with valid age and residence proof documents.' },
+      { step: 4, title: 'BLO Verification', description: 'Local Booth Level Officer verifies residence details and ERO approves roll inclusion.' },
+      { step: 5, title: 'Download e-EPIC', description: 'Track your Reference ID online and download your digital e-EPIC card.' }
+    ],
+    importantNotes: [
+      'New voter enrolment and EPIC card issuance are completely free of cost.',
+      'Keep your mobile number linked to download e-EPIC digitally anytime.'
+    ],
+    disclaimer: 'Based on Election Commission of India (ECI) Form 6 guidelines.'
+  },
+
+  {
+    id: 'voter-id-update',
+    name: 'Voter ID Correction & Address Update (Form 8)',
+    category: 'Identity',
+    description: 'Update residential address (shifting constituency), correct name/DOB/photo, or request a replacement EPIC card.',
+    fee: 'Free of charge (₹0)',
+    processingTime: '15 - 30 working days',
+    shortDescription: 'Correct Voter ID details, shift address, or request EPIC replacement.',
+    conciseFee: 'Free',
+    conciseProcessingTime: '15 - 30 days',
+    isPopular: true,
+    officialPortalUrl: 'https://voters.eci.gov.in',
+    officialPortalName: 'ECI Voters’ Service Portal',
+    officeAssistanceInfo: 'Online via voters.eci.gov.in / Voter Helpline App, or through your local Booth Level Officer (BLO) / ERO office.',
+    conditionalNotice: 'Required supporting document depends on whether you are shifting residence (Form 8 - Residence Shift) or correcting personal particulars (Name, Photo, Age, Gender, Relative Name).',
+    hasConditionalDocs: true,
+    eligibilitySummary: [
+      'Existing registered voters holding an EPIC number who need to correct demographic entries or photograph.',
+      'Voters shifting residence within the same constituency or to a new constituency.',
+      'Voters requesting a replacement PVC EPIC card for lost, damaged, or mutilated cards.'
+    ],
+    requiredDocuments: [
+      {
+        id: 'doc-voter-upd-epic',
+        name: 'Existing EPIC Number / Voter ID Copy',
+        category: 'existing',
+        required: true,
+        description: 'Your 10-character EPIC number to locate your current electoral roll entry.',
+        acceptedExamples: ['Existing Voter ID (EPIC) Card', 'e-EPIC PDF', 'Electoral Roll Search Slip']
+      },
+      {
+        id: 'doc-voter-upd-proof',
+        name: 'Supporting Proof for Requested Change',
+        category: 'identity',
+        required: true,
+        description: 'Address proof for shifting residence, or official ID/birth proof for name, age, or relative corrections.',
+        acceptedExamples: ['Aadhaar Card', 'Electricity / Water / Gas Bill', 'Indian Passport', 'PAN Card', 'Birth Certificate / 10th Marksheet']
+      },
+      {
+        id: 'doc-voter-upd-photo',
+        name: 'Updated Photograph / Lost Report (Conditional)',
+        category: 'photo',
+        required: false,
+        isConditional: true,
+        conditionNote: 'Required only if replacing your EPIC photograph or requesting a duplicate card due to loss (attach self-declaration/lost report).',
+        description: 'Recent passport photo or lost card report if requesting replacement.',
+        acceptedExamples: ['Recent color passport photograph', 'Police Lost Report / FIR (for lost card)']
+      }
+    ],
+    steps: [
+      'Log in on voters.eci.gov.in and select "Shifting of residence / Correction of entries in existing electoral roll (Form 8)"',
+      'Enter your existing EPIC number to fetch your electoral roll record',
+      'Select the update option: Shifting of Residence, Correction of Entries, or Issue of Replacement EPIC',
+      'Upload supporting proof for the requested correction or new address',
+      'Submit Form 8 and track verification using your Reference ID'
+    ],
+    stepDetails: [
+      { step: 1, title: 'Select Form 8', description: 'Open voters.eci.gov.in and choose Form 8 for Self or Family Member.' },
+      { step: 2, title: 'Choose Update Type', description: 'Pick Shifting of Residence, Correction of Entries (Name/DOB/Photo/Gender), or Replacement EPIC.' },
+      { step: 3, title: 'Upload Proof', description: 'Attach valid address or identity proof matching the exact correction requested.' },
+      { step: 4, title: 'BLO / ERO Check', description: 'Booth Level Officer verifies the updated record before approval.' },
+      { step: 5, title: 'Updated e-EPIC', description: 'Download your updated e-EPIC PDF and await PVC card delivery.' }
+    ],
+    importantNotes: [
+      'Form 8 corrections and address transfers are free of charge.',
+      'Do not submit a fresh Form 6 if you already have a Voter ID in another constituency; use Form 8 Shifting of Residence instead.'
+    ],
+    disclaimer: 'Based on Election Commission of India (ECI) Form 8 guidelines.'
   }
 ];

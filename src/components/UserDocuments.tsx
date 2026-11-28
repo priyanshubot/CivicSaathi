@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { supabase } from '../lib/supabase';
+import {
+  supabase,
+  isSupabaseConfigured,
+  isMissingTableError,
+  getFriendlySupabaseError,
+} from '../lib/supabase';
 import { UserDocument } from '../types';
 import { DocumentUploader } from './DocumentUploader';
 import {
@@ -38,7 +43,15 @@ export const UserDocuments: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState<string>('All');
 
   const fetchDocuments = async () => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    if (!isSupabaseConfigured()) {
+      setDocuments([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setErrorMsg(null);
     try {
@@ -49,14 +62,34 @@ export const UserDocuments: React.FC = () => {
         .order('uploaded_at', { ascending: false });
 
       if (error) {
+        if (isMissingTableError(error)) {
+          console.warn('Documents vault table is not initialized yet; displaying empty state.', error.message);
+          setDocuments([]);
+          return;
+        }
         console.warn('Error fetching documents:', error.message);
-        setErrorMsg(error.message);
+        setErrorMsg(
+          getFriendlySupabaseError(
+            error,
+            'Unable to load your documents right now. Please try again shortly.'
+          )
+        );
       } else if (data) {
         setDocuments(data as UserDocument[]);
       }
     } catch (err: any) {
-      console.warn('Documents fetch exception:', err);
-      setErrorMsg(err.message || 'Failed to load documents.');
+      if (isMissingTableError(err)) {
+        console.warn('Documents vault table is unavailable; displaying empty state.', err);
+        setDocuments([]);
+      } else {
+        console.warn('Documents fetch exception:', err);
+        setErrorMsg(
+          getFriendlySupabaseError(
+            err,
+            'Unable to load your documents right now. Please try again shortly.'
+          )
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -76,14 +109,17 @@ export const UserDocuments: React.FC = () => {
         .createSignedUrl(doc.storage_path, 3600);
 
       if (error) {
-        throw new Error(error.message || 'Unable to generate document preview link.');
+        console.warn('Signed URL error:', error.message);
+        throw new Error(
+          getFriendlySupabaseError(error, 'Unable to generate document preview link.')
+        );
       }
 
       if (data?.signedUrl) {
         window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'Could not open document.');
+      setErrorMsg(getFriendlySupabaseError(err, 'Could not open document. Please try again.'));
     } finally {
       setActionLoadingId(null);
     }
@@ -99,7 +135,10 @@ export const UserDocuments: React.FC = () => {
         .download(doc.storage_path);
 
       if (error) {
-        throw new Error(error.message || 'Failed to download document file.');
+        console.warn('Document download error:', error.message);
+        throw new Error(
+          getFriendlySupabaseError(error, 'Failed to download document file.')
+        );
       }
 
       if (data) {
@@ -113,7 +152,7 @@ export const UserDocuments: React.FC = () => {
         URL.revokeObjectURL(url);
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'Could not download document.');
+      setErrorMsg(getFriendlySupabaseError(err, 'Could not download document. Please try again.'));
     } finally {
       setActionLoadingId(null);
     }
@@ -142,13 +181,16 @@ export const UserDocuments: React.FC = () => {
         .eq('id', deleteCandidate.id);
 
       if (dbError) {
-        throw new Error(dbError.message);
+        console.warn('Document delete error:', dbError.message);
+        throw new Error(
+          getFriendlySupabaseError(dbError, 'Failed to delete document. Please try again.')
+        );
       }
 
       setDocuments((prev) => prev.filter((d) => d.id !== deleteCandidate.id));
       setDeleteCandidate(null);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to delete document.');
+      setErrorMsg(getFriendlySupabaseError(err, 'Failed to delete document. Please try again.'));
     } finally {
       setActionLoadingId(null);
     }
@@ -257,43 +299,17 @@ export const UserDocuments: React.FC = () => {
           className="flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
           <Plus className="w-4 h-4" />
-          <span>{showUploader ? 'Close Upload' : '+ Upload Document'}</span>
+          <span>{showUploader ? 'Close Upload' : 'Upload Document'}</span>
         </button>
       </div>
 
       {errorMsg && (
         <div
-          className={`p-4 rounded-xl border flex items-start gap-3 text-xs ${
-            errorMsg.includes('schema cache') || errorMsg.includes('PGRST205')
-              ? 'bg-amber-50 border-amber-300 text-amber-900'
-              : 'bg-rose-50 border-rose-200 text-rose-800'
-          }`}
+          role="alert"
+          className="p-4 rounded-xl border bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-200 flex items-start gap-3 text-xs"
         >
-          <AlertCircle
-            className={`w-5 h-5 shrink-0 mt-0.5 ${
-              errorMsg.includes('schema cache') || errorMsg.includes('PGRST205')
-                ? 'text-amber-600'
-                : 'text-rose-600'
-            }`}
-          />
-          <div className="space-y-1.5 flex-1">
-            {errorMsg.includes('schema cache') || errorMsg.includes('PGRST205') ? (
-              <>
-                <div className="font-bold text-amber-950 text-sm">
-                  Database Table Not Initialized: &apos;public.documents&apos;
-                </div>
-                <p className="leading-relaxed text-amber-900">
-                  Supabase could not find table <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono font-semibold text-amber-950">public.documents</code> in the schema cache.
-                  To resolve this, open your <strong>Supabase Dashboard &gt; SQL Editor</strong> and run the migration script provided in <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono font-semibold text-amber-950">supabase/schema.sql</code>.
-                </p>
-                <div className="text-[11px] font-mono text-amber-800/80 pt-1 border-t border-amber-200/60">
-                  PostgREST Error: {errorMsg}
-                </div>
-              </>
-            ) : (
-              <p>{errorMsg}</p>
-            )}
-          </div>
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+          <p className="leading-relaxed flex-1">{errorMsg}</p>
         </div>
       )}
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/LanguageContext';
-import { supabase } from '../lib/supabase';
+import { supabase, getFriendlySupabaseError } from '../lib/supabase';
 import { SERVICES_DATA } from '../data/services';
 import { ServiceWorkflowSteps } from '../components/ServiceWorkflowSteps';
 import {
@@ -334,7 +334,13 @@ export const VerifyDocuments: React.FC<VerifyDocumentsProps> = ({
         .upload(storagePath, item.file, { contentType: item.file.type, upsert: true });
 
       if (storageError) {
-        throw new Error(storageError.message || 'Failed to upload document file to storage.');
+        console.warn('Verification document storage upload failed:', storageError.message);
+        throw new Error(
+          getFriendlySupabaseError(
+            storageError,
+            'Document vault storage is currently unavailable. Please try again later.'
+          )
+        );
       }
 
       // Step B: Insert or update record in public.documents
@@ -353,6 +359,7 @@ export const VerifyDocuments: React.FC<VerifyDocumentsProps> = ({
       const { error: dbError } = await supabase.from('documents').upsert(docRecord);
 
       if (dbError) {
+        console.warn('Verification document metadata save failed:', dbError.message);
         // Handle orphaned file by rolling back storage upload
         try {
           await supabase.storage.from('documents').remove([storagePath]);
@@ -360,7 +367,10 @@ export const VerifyDocuments: React.FC<VerifyDocumentsProps> = ({
           console.warn('Storage cleanup rollback warning:', cleanupErr);
         }
         throw new Error(
-          `Database metadata save failed: ${dbError.message}. The storage upload was safely rolled back.`
+          getFriendlySupabaseError(
+            dbError,
+            'Unable to save document to your vault right now. Please try again later.'
+          )
         );
       }
 

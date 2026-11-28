@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { supabase } from '../lib/supabase';
+import {
+  supabase,
+  isSupabaseConfigured,
+  isMissingTableError,
+  getFriendlySupabaseError,
+} from '../lib/supabase';
 import { SERVICES_DATA } from '../data/services';
 import { Application } from '../types';
 import { ProcessSteps } from './ProcessSteps';
@@ -41,7 +46,15 @@ export const UserApplications: React.FC = () => {
   };
 
   const fetchApplications = async () => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    if (!isSupabaseConfigured()) {
+      setApplications([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setErrorMsg(null);
     try {
@@ -53,8 +66,18 @@ export const UserApplications: React.FC = () => {
         .order('created_at', { ascending: false });
 
       if (error) {
+        if (isMissingTableError(error)) {
+          console.warn('Applications table is not initialized yet; displaying empty state.', error.message);
+          setApplications([]);
+          return;
+        }
         console.warn('Applications fetch warning:', error.message);
-        setErrorMsg(error.message);
+        setErrorMsg(
+          getFriendlySupabaseError(
+            error,
+            'Unable to load your applications right now. Please try again shortly.'
+          )
+        );
       } else if (data) {
         setApplications(
           data.map((item: any) => ({
@@ -69,8 +92,18 @@ export const UserApplications: React.FC = () => {
         );
       }
     } catch (err: any) {
-      console.warn('Applications exception:', err);
-      setErrorMsg(err.message || 'Failed to load applications.');
+      if (isMissingTableError(err)) {
+        console.warn('Applications table is unavailable; displaying empty state.', err);
+        setApplications([]);
+      } else {
+        console.warn('Applications exception:', err);
+        setErrorMsg(
+          getFriendlySupabaseError(
+            err,
+            'Unable to load your applications right now. Please try again shortly.'
+          )
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -151,37 +184,11 @@ export const UserApplications: React.FC = () => {
 
       {errorMsg && (
         <div
-          className={`p-4 rounded-xl border flex items-start gap-3 text-xs ${
-            errorMsg.includes('schema cache') || errorMsg.includes('PGRST205')
-              ? 'bg-amber-50 border-amber-300 text-amber-900'
-              : 'bg-rose-50 border-rose-200 text-rose-800'
-          }`}
+          role="alert"
+          className="p-4 rounded-xl border bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-200 flex items-start gap-3 text-xs"
         >
-          <AlertTriangle
-            className={`w-5 h-5 shrink-0 mt-0.5 ${
-              errorMsg.includes('schema cache') || errorMsg.includes('PGRST205')
-                ? 'text-amber-600'
-                : 'text-rose-600'
-            }`}
-          />
-          <div className="space-y-1.5 flex-1">
-            {errorMsg.includes('schema cache') || errorMsg.includes('PGRST205') ? (
-              <>
-                <div className="font-bold text-amber-950 text-sm">
-                  Database Table Not Initialized: &apos;public.applications&apos;
-                </div>
-                <p className="leading-relaxed text-amber-900">
-                  Supabase could not find table <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono font-semibold text-amber-950">public.applications</code> in the schema cache.
-                  To resolve this, run the migration script provided in <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono font-semibold text-amber-950">supabase/schema.sql</code> in your <strong>Supabase Dashboard &gt; SQL Editor</strong>.
-                </p>
-                <div className="text-[11px] font-mono text-amber-800/80 pt-1 border-t border-amber-200/60">
-                  PostgREST Error: {errorMsg}
-                </div>
-              </>
-            ) : (
-              <p>{errorMsg}</p>
-            )}
-          </div>
+          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+          <p className="leading-relaxed flex-1">{errorMsg}</p>
         </div>
       )}
 

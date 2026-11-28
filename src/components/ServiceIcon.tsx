@@ -87,3 +87,6 @@ export const ServiceIcon: React.FC<ServiceIconProps> = ({
 
   return <Layers className={className} />;
 };
+
+export { ServiceVisual, getServiceVisualMeta } from './ServiceVisual';
+export type { ServiceVisualProps, ServiceVisualMeta } from './ServiceVisual';

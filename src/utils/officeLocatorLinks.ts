@@ -47,6 +47,13 @@ export function getOfficialLocatorLink(serviceId: string): OfficialLocatorInfo {
       url: 'https://www.tin-nsdl.com/tin-facilities.html',
     };
   }
+  if (sid.includes('voter')) {
+    return {
+      nameKey: 'offices.locatorVoter',
+      defaultName: 'ECI Voters’ Service Portal & BLO Directory',
+      url: 'https://voters.eci.gov.in/',
+    };
+  }
   return {
     nameKey: 'offices.locatorCsc',
     defaultName: 'Common Service Centres (CSC) / Lok Seva Kendra Locator',
@@ -64,7 +71,7 @@ export function getRecommendedOffices(serviceId: string, category?: string): Off
   const sid = serviceId.toLowerCase();
   const cat = (category || '').toLowerCase();
 
-  if (sid.includes('pan')) {
+  if (sid.includes('pan') || sid.includes('voter')) {
     return OFFICES_DATA.filter((o) => o.serviceIds.includes('pan-correction'));
   }
   if (sid.includes('driving') || sid.includes('vehicle') || cat.includes('transport')) {

@@ -40,6 +40,17 @@ export const PROCEDURE_TRACKING_MAP: Record<string, ProcedureTrackingGuide> = {
       'Select Application Type, enter File Number and Date of Birth to view Police Verification and Speed Post dispatch status.',
     ],
   },
+  'passport-renewal': {
+    trackingIdName: '15-digit File Number',
+    trackingPortalUrl: 'https://www.passportindia.gov.in/AppOnlineProject/statusTracker/trackStatusInpNew',
+    requiresPhysicalVisit: true,
+    submissionChannels: 'both',
+    trackingSteps: [
+      'Locate the 15-digit File Number on your PSK re-issue acknowledgement slip.',
+      'Visit passportindia.gov.in and click "Track Application Status".',
+      'Enter File Number and Date of Birth to track printing, police verification (if applicable), and Speed Post dispatch.',
+    ],
+  },
   'cg-domicile-certificate': {
     trackingIdName: 'e-District Application Reference Number',
     trackingPortalUrl: 'https://edistrict.cgstate.gov.in',
@@ -150,6 +161,17 @@ export const PROCEDURE_TRACKING_MAP: Record<string, ProcedureTrackingGuide> = {
       'Track approval and Speed Post delivery of the duplicate smart card.',
     ],
   },
+  'pan-new': {
+    trackingIdName: '15-digit Acknowledgement Number',
+    trackingPortalUrl: 'https://tin.tin.nsdl.com/pantan/StatusTrack.html',
+    requiresPhysicalVisit: false,
+    submissionChannels: 'both',
+    trackingSteps: [
+      'Save the 15-digit Acknowledgement Number issued after submitting Form 49A.',
+      'Open tin.tin.nsdl.com/pantan/StatusTrack.html (or UTIITSL tracking page).',
+      'Select "PAN - New/Change Request" and enter your Acknowledgement Number to view e-PAN issuance and card dispatch.',
+    ],
+  },
   'pan-correction': {
     trackingIdName: '15-digit Acknowledgement Number',
     trackingPortalUrl: 'https://tin.tin.nsdl.com/pantan/StatusTrack.html',
@@ -159,6 +181,28 @@ export const PROCEDURE_TRACKING_MAP: Record<string, ProcedureTrackingGuide> = {
       'Locate the 15-digit Acknowledgement Number sent by email/SMS after fee payment.',
       'Visit tin.tin.nsdl.com/pantan/StatusTrack.html (or UTIITSL tracking page if applied via UTIITSL).',
       'Select "PAN - New/Change Request", enter the Acknowledgement Number, and view dispatch status.',
+    ],
+  },
+  'voter-id-new': {
+    trackingIdName: 'ECI Form 6 Reference ID',
+    trackingPortalUrl: 'https://voters.eci.gov.in',
+    requiresPhysicalVisit: false,
+    submissionChannels: 'both',
+    trackingSteps: [
+      'Note the Reference ID generated after submitting Form 6 on voters.eci.gov.in.',
+      'Sign in at voters.eci.gov.in and click "Track Application Status".',
+      'Enter your Reference ID and State to track BLO field verification and EPIC generation.',
+    ],
+  },
+  'voter-id-update': {
+    trackingIdName: 'ECI Form 8 Reference ID',
+    trackingPortalUrl: 'https://voters.eci.gov.in',
+    requiresPhysicalVisit: false,
+    submissionChannels: 'both',
+    trackingSteps: [
+      'Keep the Reference ID generated after submitting Form 8.',
+      'Log in on voters.eci.gov.in and select "Track Application Status".',
+      'Enter your Reference ID and State to check ERO approval and updated e-EPIC availability.',
     ],
   },
   'national-scholarship-portal': {

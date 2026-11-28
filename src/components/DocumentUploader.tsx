@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { supabase } from '../lib/supabase';
+import {
+  supabase,
+  isSupabaseConfigured,
+  getFriendlySupabaseError,
+} from '../lib/supabase';
 import { DocumentCategoryType, UserDocument } from '../types';
 import {
   Upload,
@@ -135,6 +139,10 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
       setError('You must be signed in to upload documents.');
       return;
     }
+    if (!isSupabaseConfigured()) {
+      setError('Document vault storage is currently unavailable. Please try again later.');
+      return;
+    }
 
     setStatus('uploading');
     setError(null);
@@ -153,12 +161,13 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
         });
 
       if (storageError) {
-        if (storageError.message.toLowerCase().includes('bucket not found')) {
-          throw new Error(
-            'Supabase Storage bucket "documents" not found. Please ensure the bucket exists in your Supabase project.'
-          );
-        }
-        throw new Error(storageError.message || 'Failed to upload document file to storage.');
+        console.warn('Document storage upload failed:', storageError.message);
+        throw new Error(
+          getFriendlySupabaseError(
+            storageError,
+            'Document vault storage is currently unavailable. Please try again later.'
+          )
+        );
       }
 
       // 2. Insert record in documents table
@@ -181,6 +190,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
         .single();
 
       if (dbError) {
+        console.warn('Document metadata insert failed:', dbError.message);
         // Storage succeeded, but database metadata insert failed! Clean up orphaned file
         try {
           await supabase.storage.from('documents').remove([storagePath]);
@@ -189,7 +199,10 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
         }
 
         throw new Error(
-          `Database metadata save failed: ${dbError.message || 'Could not record document'}. The storage upload was safely rolled back.`
+          getFriendlySupabaseError(
+            dbError,
+            'Unable to save this document to your vault right now. Please try again later.'
+          )
         );
       }
 
@@ -202,7 +215,12 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
       }
     } catch (err: any) {
       setStatus('failed');
-      setError(err.message || 'An unexpected error occurred while uploading.');
+      setError(
+        getFriendlySupabaseError(
+          err,
+          'An unexpected error occurred while uploading. Please try again.'
+        )
+      );
     }
   };
 
